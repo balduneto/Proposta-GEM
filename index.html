@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposta Interativa - Gestão Escolar SESI</title>
+    <!-- Carrega o Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carrega a fonte Inter --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bibliotecas para Geração de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Biblioteca para Gráfico de Radar -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Define a fonte Inter como padrão */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Melhora a aparência dos inputs number no WebKit */
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="container max-w-7xl mx-auto p-6 md:p-10">
+        
+        <!-- Cabeçalho --><header class="mb-10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <!-- Logo SESI --><img src="https://i.postimg.cc/yx8mTvvK/gem.png" alt="Logo SESI" class="h-12"> <!-- Frase removida -->
+                </div>
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-800 text-right">Proposta de Parceria</h2>
+                    <p class="text-gray-600 text-right">Prefeitura Municipal de Goiânia</p>
+                </div>
+            </div>
+            <hr class="mt-4 border-gray-200">
+        </header>
+
+        <!-- Container Principal do Simulador --><div id="simulador">
+
+            <!-- Seção de Inputs --><div class="bg-white p-8 rounded-xl shadow-md border border-gray-200">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Simulador Interativo de Parceria</h2>
+
+                <!-- Tabela de Configuração --><div class="space-y-6">
+
+                    <!-- Linha 1: Configuração Geral --><fieldset class="border border-gray-200 p-4 rounded-lg">
+                        <legend class="text-base font-semibold text-blue-700 px-2">Configuração Geral</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div>
+                                <label for="numEscolas" class="block text-sm font-medium text-gray-700">Nº de Escolas</label>
+                                <input type="number" id="numEscolas" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <div>
+                                <label for="numTurmas" class="block text-sm font-medium text-gray-700">Nº Total de Turmas</label>
+                                <input type="number" id="numTurmas" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <!-- Displays Calculados --><div class="bg-gray-50 p-4 rounded-lg">
+                                <span class="block text-sm font-medium text-gray-500">Total de Alunos (Simulado)</span>
+                                <span id="totalAlunosDisplay" class="block text-2xl font-bold text-gray-800">0</span>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <span class="block text-sm font-medium text-gray-500">Custo Base Total (Simulado)</span>
+                                <span id="totalCustoBaseDisplay" class="block text-2xl font-bold text-gray-800">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Linha 2: Alunos por Etapa de Ensino (REINTRODUZIDO) --><fieldset class="border border-gray-200 p-4 rounded-lg">
+                        <legend class="text-base font-semibold text-blue-700 px-2">Alunos por Etapa de Ensino</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">
+                            <!-- Educação Infantil --><div>
+                                <label for="alunosInfantil" class="block text-sm font-medium text-gray-700">Alunos (Ed. Infantil)</label>
+                                <input type="number" id="alunosInfantil" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <div>
+                                <label for="custoInfantil" class="block text-sm font-medium text-gray-700">Custo/Aluno Atual (R$)</label>
+                                <input type="number" id="custoInfantil" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <!-- Ensino Fundamental I --><div>
+                                <label for="alunosFund1" class="block text-sm font-medium text-gray-700">Alunos (Ens. Fund. I)</label>
+                                <input type="number" id="alunosFund1" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <div>
+                                <label for="custoFund1" class="block text-sm font-medium text-gray-700">Custo/Aluno Atual (R$)</label>
+                                <input type="number" id="custoFund1" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <!-- Ensino Fundamental II --><div>
+                                <label for="alunosFund2" class="block text-sm font-medium text-gray-700">Alunos (Ens. Fund. II)</label>
+                                <input type="number" id="alunosFund2" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <div>
+                                <label for="custoFund2" class="block text-sm font-medium text-gray-700">Custo/Aluno Atual (R$)</label>
+                                <input type="number" id="custoFund2" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <!-- Alunos Especiais --><div>
+                                <label for="alunosEspeciais" class="block text-sm font-medium text-gray-700">Alunos Especiais (Inclusão)</label>
+                                <input type="number" id="alunosEspeciais" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                            <div>
+                                <label for="custoEspecial" class="block text-sm font-medium text-gray-700">Custo Adicional/Aluno (R$)</label>
+                                <input type="number" id="custoEspecial" value="0" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Linha 3: Pacotes Opcionais --><fieldset class="border border-gray-200 p-4 rounded-lg">
+                        <legend class="text-base font-semibold text-blue-700 px-2">Pacotes Opcionais (Custo Adicional Mensal)</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            
+                            <!-- Pacote Lego -->
+                            <div class="space-y-2">
+                                <!-- Toggle Button -->
+                                <label for="toggleLego" class="flex items-center cursor-pointer">
+                                    <span class="mr-3 font-medium text-gray-700">Pacote Lego</span>
+                                    <div class="relative">
+                                        <input type="checkbox" id="toggleLego" class="sr-only peer">
+                                        <div class="block w-10 h-6 bg-gray-200 rounded-full"></div>
+                                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 peer-checked:bg-blue-600"></div>
+                                    </div>
+                                </label>
+                                <!-- Cost Input -->
+                                <div>
+                                    <label for="custoPacoteLego" class="block text-sm font-medium text-gray-500">Custo/Aluno (R$)</label>
+                                    <input type="number" id="custoPacoteLego" value="500" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                                </div>
+                            </div>
+
+                            <!-- Pacote Robótica -->
+                            <div class="space-y-2">
+                                <!-- Toggle Button -->
+                                <label for="toggleRobotica" class="flex items-center cursor-pointer">
+                                    <span class="mr-3 font-medium text-gray-700">Pacote Robótica</span>
+                                    <div class="relative">
+                                        <input type="checkbox" id="toggleRobotica" class="sr-only peer">
+                                        <div class="block w-10 h-6 bg-gray-200 rounded-full"></div>
+                                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 peer-checked:bg-blue-600"></div>
+                                    </div>
+                                </label>
+                                <!-- Cost Input -->
+                                <div>
+                                    <label for="custoPacoteRobotica" class="block text-sm font-medium text-gray-500">Custo/Aluno (R$)</label>
+                                    <input type="number" id="custoPacoteRobotica" value="300" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                                </div>
+                            </div>
+
+                            <!-- Pacote Bilíngue -->
+                            <div class="space-y-2">
+                                <!-- Toggle Button -->
+                                <label for="toggleBilingue" class="flex items-center cursor-pointer">
+                                    <span class="mr-3 font-medium text-gray-700">Pacote Bilíngue</span>
+                                    <div class="relative">
+                                        <input type="checkbox" id="toggleBilingue" class="sr-only peer">
+                                        <div class="block w-10 h-6 bg-gray-200 rounded-full"></div>
+                                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 peer-checked:bg-blue-600"></div>
+                                    </div>
+                                </label>
+                                <!-- Cost Input -->
+                                <div>
+                                    <label for="custoPacoteBilingue" class="block text-sm font-medium text-gray-500">Custo/Aluno (R$)</label>
+                                    <input type="number" id="custoPacoteBilingue" value="400" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                                </div>
+                            </div>
+
+                        </div>
+                    </fieldset>
+
+                    <!-- Linha 4: Fatores de Cálculo e Descontos --><div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <fieldset class="border border-gray-200 p-4 rounded-lg">
+                            <legend class="text-base font-semibold text-blue-700 px-2">Fatores de Cálculo (Referenciais)</legend>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="fatorPed" class="block text-sm font-medium text-gray-700">Gestão Pedagógica (%)</label>
+                                    <input type="number" id="fatorPed" value="60" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                                </div>
+                                <div>
+                                    <label for="fatorAdm" class="block text-sm font-medium text-gray-700">Gestão Administrativa (%)</label>
+                                    <input type="number" id="fatorAdm" value="40" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900">
+                                </div>
+                                <div>
+                                    <label for="fatorTotal" class="block text-sm font-medium text-gray-500">Gestão Total (%)</label>
+                                    <input type="number" id="fatorTotal" value="100" disabled class="mt-1 block w-full p-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="border border-gray-200 p-4 rounded-lg">
+                            <legend class="text-base font-semibold text-blue-700 px-2">Desconto por Volume</legend>
+                            <div class="flex items-center space-x-4 h-full">
+                                <input type="range" id="descontoSlider" min="0" max="25" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <span id="descontoValor" class="text-xl font-bold text-blue-700 w-16 text-right">5%</span>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOVA SEÇÃO: Proposta de Valor e Gráfico Radar --><div class="mt-10 bg-white p-8 rounded-xl shadow-md border border-gray-200">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Proposta de Valor e Desenvolvimento de Competências</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    
+                    <!-- Coluna 1: Gráfico de Radar -->
+                    <div class="w-full max-w-md mx-auto">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+
+                    <!-- Coluna 2: Textos de Proposta de Valor -->
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Ganhos para o Aluno</h3>
+                        
+                        <!-- Texto Padrão (Visível quando nenhum pacote é selecionado) -->
+                        <div id="valor-padrao" class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            <p class="text-gray-700">Selecione um pacote opcional (Lego, Robótica ou Bilíngue) para ver a análise de desenvolvimento de competências e os ganhos específicos para os alunos.</p>
+                        </div>
+
+                        <!-- Texto Pacote Lego (Oculto por padrão) -->
+                        <div id="valor-lego" class="hidden p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <h4 class="font-bold text-blue-800">Pacote Lego (STEAM)</h4>
+                            <p class="text-sm text-gray-700">Fomenta a <span class="font-semibold">criatividade</span> e o <span class="font-semibold">raciocínio lógico</span>. Os alunos aprendem a resolver problemas complexos de forma colaborativa, aplicando conceitos de ciência e engenharia em projetos práticos e tangíveis.</p>
+                        </div>
+
+                        <!-- Texto Pacote Robótica (Oculto por padrão) -->
+                        <div id="valor-robotica" class="hidden p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <h4 class="font-bold text-blue-800">Pacote Robótica</h4>
+                            <p class="text-sm text-gray-700">Desenvolve <span class="font-semibold">habilidades técnicas</span> avançadas e <span class="font-semibold">pensamento computacional</span>. Prepara os alunos para as profissões do futuro, incentivando a colaboração em equipe e a persistência para superar desafios.</p>
+                        </div>
+
+                        <!-- Texto Pacote Bilíngue (Oculto por padrão) -->
+                        <div id="valor-bilingue" class="hidden p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <h4 class="font-bold text-blue-800">Pacote Bilíngue</h4>
+                            <p class="text-sm text-gray-700">Expande a <span class="font-semibold">comunicação</span> e a <span class="font-semibold">visão de mundo</span>. A fluência em um segundo idioma abre portas acadêmicas e profissionais, promovendo maior adaptabilidade cultural e cognitiva.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção de Propostas (Cards) --><div class="mt-10">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Modelos de Parceria Propostos</h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                    <!-- Card 1: Gestão Pedagógica --><div class="bg-white border border-gray-200 rounded-xl shadow-lg flex flex-col">
+                        <div class="p-6 border-b border-gray-200">
+                            <h3 class="text-xl font-bold text-blue-800">Gestão Pedagógica</h3>
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <p class="text-sm text-gray-700 mb-4">Foco na excelência acadêmica e na implementação da metodologia de ensino SESI, reconhecida por sua abordagem inovadora e foco em resultados.</p>
+                            <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                <li>Formação continuada de professores</li>
+                                <li>Aplicação de avaliações sistêmicas</li>
+                                <li>Gestão de desempenho discente</li>
+                                <li>Coordenação pedagógica e orientação</li>
+                                <li>Programas de Robótica e STEAM</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-b-xl border-t border-gray-200">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Subtotal (Base + Opcionais)</span>
+                                    <span id="subtotal-ped" class="text-base font-semibold text-gray-800">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Desconto por Volume</span>
+                                    <span id="desconto-ped" class="text-base font-semibold text-red-600">- R$ 0,00</span>
+                                </div>
+                                <hr class="border-gray-300 border-dashed">
+                                <div class="flex justify-between items-center pt-2">
+                                    <span class="text-base font-bold text-gray-900">Valor Mensal Simulado</span>
+                                    <span id="total-ped" class="text-2xl font-bold text-blue-700">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Gestão Administrativa --><div class="bg-white border border-gray-200 rounded-xl shadow-lg flex flex-col">
+                        <div class="p-6 border-b border-gray-200">
+                            <h3 class="text-xl font-bold text-blue-800">Gestão Administrativa</h3>
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <p class="text-sm text-gray-700 mb-4">Eficiência operacional e otimização de recursos, permitindo que a Prefeitura foque seus esforços nas diretrizes estratégicas da educação.</p>
+                            <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                <li>Gestão financeira e orçamentária</li>
+                                <li>Administração de pessoal (não docente)</li>
+                                <li>Manutenção predial e infraestrutura</li>
+                                <li>Gestão de suprimentos e logística</li>
+                                <li>Secretaria e vida escolar</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-b-xl border-t border-gray-200">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Subtotal (Base + Opcionais)</span>
+                                    <span id="subtotal-adm" class="text-base font-semibold text-gray-800">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Desconto por Volume</span>
+                                    <span id="desconto-adm" class="text-base font-semibold text-red-600">- R$ 0,00</span>
+                                </div>
+                                <hr class="border-gray-300 border-dashed">
+                                <div class="flex justify-between items-center pt-2">
+                                    <span class="text-base font-bold text-gray-900">Valor Mensal Simulado</span>
+                                    <span id="total-adm" class="text-2xl font-bold text-blue-700">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Gestão Total (Completa) --><div class="bg-white border border-blue-600 rounded-xl shadow-2xl flex flex-col relative ring-2 ring-blue-500">
+                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">RECOMENDADO</span>
+                        <div class="p-6 border-b border-gray-200">
+                            <h3 class="text-xl font-bold text-blue-800">Gestão Total (Completa)</h3>
+                        </div>
+                        <div class="p-6 flex-grow">
+                            <p class="text-sm text-gray-700 mb-4">A solução completa para a transformação educacional. Sinergia total entre o pedagógico e o administrativo para um ecossistema de alta performance.</p>
+                            <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                <li>Todos os itens da Gestão Pedagógica</li>
+                                <li>Todos os itens da Gestão Administrativa</li>
+                                <li>Governança unificada e KPIs integrados</li>
+                                <li>Redução de custos operacionais</li>
+                                <li>Implementação de cultura de inovação</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-blue-50 rounded-b-xl border-t border-blue-200">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Subtotal (Base + Opcionais)</span>
+                                    <span id="subtotal-total" class="text-base font-semibold text-gray-800">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">Desconto por Volume</span>
+                                    <span id="desconto-total" class="text-base font-semibold text-red-600">- R$ 0,00</span>
+                                </div>
+                                <hr class="border-blue-300 border-dashed">
+                                <div class="flex justify-between items-center pt-2">
+                                    <span class="text-base font-bold text-gray-900">Valor Mensal Simulado</span>
+                                    <span id="total-total" class="text-2xl font-bold text-blue-700">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Botão de Emissão PDF -->
+            <div class="mt-10 text-center">
+                <button id="gerarPDF" class="bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 transition-colors duration-300">
+                    Emissão de Proposta
+                </button>
+                <p id="pdfStatus" class="text-sm text-gray-500 mt-2 h-4"></p>
+            </div>
+
+        </div>
+
+        <!-- Footer --><footer class="mt-12 text-center">
+            <p class="text-sm text-gray-500">&copy; 2024 SESI - Serviço Social da Indústria. Todos os direitos reservados.</p>
+            <p class="text-xs text-gray-400 mt-1">Este é um documento de simulação e não constitui uma proposta comercial final. Valores sujeitos a negociação e análise detalhada.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variável global para o gráfico
+        let myRadarChart = null;
+
+        // Função para formatar valores em moeda BRL
+        function formatCurrency(value) {
+            if (isNaN(value)) {
+                value = 0;
+            }
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        
+        // Função para formatar números inteiros
+        function formatInteger(value) {
+            if (isNaN(value)) {
+                value = 0;
+            }
+            return value.toLocaleString('pt-BR');
+        }
+
+        // --- NOVA FUNÇÃO: Setup do Gráfico de Radar ---
+        function setupRadarChart() {
+            const ctx = document.getElementById('radarChart');
+            if (!ctx) return;
+
+            const data = {
+                labels: [
+                    'Raciocínio Lógico',
+                    'Criatividade',
+                    'Comunicação',
+                    'Colaboração',
+                    'Hab. Técnica',
+                    'Visão Global'
+                ],
+                datasets: [{
+                    label: 'Competências Desenvolvidas',
+                    data: [2, 2, 2, 2, 2, 2], // Dados iniciais (base)
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)', // Azul-claro
+                    borderColor: 'rgb(59, 130, 246)', // Azul
+                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(59, 130, 246)'
+                }]
+            };
+
+            const config = {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    elements: {
+                        line: {
+                            borderWidth: 3
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: false
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: {
+                                display: false, // Opcional: remove os números 2, 4, 6...
+                                stepSize: 2
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 13,
+                                    weight: '500'
+                                },
+                                color: '#374151' // text-gray-700
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // Oculta a legenda "Competências Desenvolvidas"
+                        }
+                    }
+                }
+            };
+
+            myRadarChart = new Chart(ctx, config);
+        }
+
+
+        // Função principal para calcular e atualizar a proposta
+        function calcularProposta() {
+            // --- 1. Obter Valores dos Inputs ---
+            
+            // Geral
+            const numEscolas = parseFloat(document.getElementById('numEscolas').value) || 0;
+            const numTurmas = parseFloat(document.getElementById('numTurmas').value) || 0;
+
+            // Alunos e Custos (Campos reintroduzidos)
+            const alunosInfantil = parseFloat(document.getElementById('alunosInfantil').value) || 0;
+            const custoInfantil = parseFloat(document.getElementById('custoInfantil').value) || 0;
+            const alunosFund1 = parseFloat(document.getElementById('alunosFund1').value) || 0;
+            const custoFund1 = parseFloat(document.getElementById('custoFund1').value) || 0;
+            const alunosFund2 = parseFloat(document.getElementById('alunosFund2').value) || 0;
+            const custoFund2 = parseFloat(document.getElementById('custoFund2').value) || 0;
+            const alunosEspeciais = parseFloat(document.getElementById('alunosEspeciais').value) || 0;
+            const custoEspecial = parseFloat(document.getElementById('custoEspecial').value) || 0;
+
+            // Pacotes Opcionais
+            const isLego = document.getElementById('toggleLego').checked;
+            const custoLego = parseFloat(document.getElementById('custoPacoteLego').value) || 0;
+            const isRobotica = document.getElementById('toggleRobotica').checked;
+            const custoRobotica = parseFloat(document.getElementById('custoPacoteRobotica').value) || 0;
+            const isBilingue = document.getElementById('toggleBilingue').checked;
+            const custoBilingue = parseFloat(document.getElementById('custoPacoteBilingue').value) || 0;
+
+            // Fatores de Cálculo
+            const fatorPed = (parseFloat(document.getElementById('fatorPed').value) || 0) / 100;
+            const fatorAdm = (parseFloat(document.getElementById('fatorAdm').value) || 0) / 100;
+            const fatorTotal = (parseFloat(document.getElementById('fatorTotal').value) || 0) / 100; // Será 1.0
+
+            // Desconto
+            const descontoPerc = parseFloat(document.getElementById('descontoSlider').value) || 0;
+            document.getElementById('descontoValor').textContent = `${descontoPerc.toFixed(0)}%`;
+
+            // --- 2. Cálculos Intermediários ---
+
+            // Custo Base por Etapa
+            const custoBaseInfantil = alunosInfantil * custoInfantil;
+            const custoBaseFund1 = alunosFund1 * custoFund1;
+            const custoBaseFund2 = alunosFund2 * custoFund2;
+            
+            // Custo Base Total (Soma das etapas regulares)
+            const custoBaseTotal = custoBaseInfantil + custoBaseFund1 + custoBaseFund2;
+
+            // Custo Adicional para Alunos Especiais
+            const custoAdicionalEspecial = alunosEspeciais * custoEspecial;
+
+            // Total de Alunos
+            const totalAlunos = alunosInfantil + alunosFund1 + alunosFund2 + alunosEspeciais;
+
+            // Custo Total Pacotes Opcionais
+            let custoOpcionais = 0;
+            if (isLego) custoOpcionais += totalAlunos * custoLego;
+            if (isRobotica) custoOpcionais += totalAlunos * custoRobotica;
+            if (isBilingue) custoOpcionais += totalAlunos * custoBilingue;
+            
+            // --- 3. Atualizar Displays Gerais ---
+            document.getElementById('totalAlunosDisplay').textContent = formatInteger(totalAlunos);
+            document.getElementById('totalCustoBaseDisplay').textContent = formatCurrency(custoBaseTotal + custoAdicionalEspecial);
+
+
+            // --- ATUALIZAÇÃO: Lógica do Gráfico e Textos de Valor ---
+            if (myRadarChart) {
+                // Atributos: [Lógico, Criatividade, Comunicação, Colaboração, Técnica, Global]
+                const baseScores = [2, 2, 2, 2, 2, 2];
+                
+                // Pontos adicionais por pacote
+                const legoScores = [3, 4, 1, 3, 2, 0];
+                const roboticaScores = [4, 2, 2, 3, 4, 1];
+                const bilingueScores = [1, 1, 5, 3, 0, 5];
+
+                let finalScores = [...baseScores];
+                let hasSelection = false;
+
+                // Referências aos textos de valor
+                const txtPadrao = document.getElementById('valor-padrao');
+                const txtLego = document.getElementById('valor-lego');
+                const txtRobotica = document.getElementById('valor-robotica');
+                const txtBilingue = document.getElementById('valor-bilingue');
+
+                // Processa Pacote Lego
+                if (isLego) {
+                    for (let i = 0; i < finalScores.length; i++) {
+                        finalScores[i] += legoScores[i];
+                    }
+                    txtLego.classList.remove('hidden');
+                    hasSelection = true;
+                } else {
+                    txtLego.classList.add('hidden');
+                }
+
+                // Processa Pacote Robótica
+                if (isRobotica) {
+                    for (let i = 0; i < finalScores.length; i++) {
+                        finalScores[i] += roboticaScores[i];
+                    }
+                    txtRobotica.classList.remove('hidden');
+                    hasSelection = true;
+                } else {
+                    txtRobotica.classList.add('hidden');
+                }
+
+                // Processa Pacote Bilíngue
+                if (isBilingue) {
+                    for (let i = 0; i < finalScores.length; i++) {
+                        finalScores[i] += bilingueScores[i];
+                    }
+                    txtBilingue.classList.remove('hidden');
+                    hasSelection = true;
+                } else {
+                    txtBilingue.classList.add('hidden');
+                }
+
+                // Controla o texto padrão
+                if (hasSelection) {
+                    txtPadrao.classList.add('hidden');
+                } else {
+                    txtPadrao.classList.remove('hidden');
+                }
+
+                // Garante que a pontuação não ultrapasse 10 (o máximo do gráfico)
+                finalScores = finalScores.map(score => Math.min(score, 10));
+
+                // Atualiza o gráfico
+                myRadarChart.data.datasets[0].data = finalScores;
+                myRadarChart.update();
+            }
+
+
+            // --- 4. Calcular Modelos de Proposta ---
+
+            // Modelo 1: Gestão Pedagógica
+            const subtotalPed = (custoBaseTotal * fatorPed) + custoAdicionalEspecial + custoOpcionais;
+            const descontoPed = subtotalPed * (descontoPerc / 100);
+            const totalPed = subtotalPed - descontoPed;
+
+            // Modelo 2: Gestão Administrativa
+            const subtotalAdm = (custoBaseTotal * fatorAdm) + custoAdicionalEspecial + custoOpcionais;
+            const descontoAdm = subtotalAdm * (descontoPerc / 100);
+            const totalAdm = subtotalAdm - descontoAdm;
+            
+            // Modelo 3: Gestão Total
+            const subtotalTotal = (custoBaseTotal * fatorTotal) + custoAdicionalEspecial + custoOpcionais;
+            const descontoTotal = subtotalTotal * (descontoPerc / 100);
+            const totalTotal = subtotalTotal - descontoTotal;
+
+            // --- 5. Atualizar DOM (Cards de Proposta) ---
+
+            // Card Pedagógica
+            document.getElementById('subtotal-ped').textContent = formatCurrency(subtotalPed);
+            document.getElementById('desconto-ped').textContent = `- ${formatCurrency(descontoPed)}`;
+            document.getElementById('total-ped').textContent = formatCurrency(totalPed);
+
+            // Card Administrativa
+            document.getElementById('subtotal-adm').textContent = formatCurrency(subtotalAdm);
+            document.getElementById('desconto-adm').textContent = `- ${formatCurrency(descontoAdm)}`;
+            document.getElementById('total-adm').textContent = formatCurrency(totalAdm);
+
+            // Card Total
+            document.getElementById('subtotal-total').textContent = formatCurrency(subtotalTotal);
+            document.getElementById('desconto-total').textContent = `- ${formatCurrency(descontoTotal)}`;
+            document.getElementById('total-total').textContent = formatCurrency(totalTotal);
+        }
+
+        // --- 6. Setup PDF Generator ---
+        function setupPDFGenerator() {
+            const btn = document.getElementById('gerarPDF');
+            if (!btn) return;
+
+            btn.addEventListener('click', () => {
+                // Obter bibliotecas da janela (carregadas via CDN)
+                const { jsPDF } = window.jspdf;
+                const html2canvas = window.html2canvas;
+
+                if (!jsPDF || !html2canvas) {
+                    console.error("jsPDF ou html2canvas não foram carregados.");
+                    alert("Erro ao carregar bibliotecas de PDF. Tente recarregar a página.");
+                    return;
+                }
+
+                const content = document.getElementById('simulador'); // Elemento a ser capturado
+                const status = document.getElementById('pdfStatus');
+                
+                status.textContent = 'Gerando PDF, por favor aguarde...';
+                btn.disabled = true; // Desabilita o botão
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                html2canvas(content, { 
+                    scale: 2, // Melhora a resolução da captura
+                    useCORS: true // Permite capturar a logo de origem externa
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    
+                    // Configurações do PDF (A4: 210mm x 297mm)
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+
+                    // Calcular proporções
+                    const canvasWidth = canvas.width;
+                    const canvasHeight = canvas.height;
+                    const canvasRatio = canvasHeight / canvasWidth;
+
+                    // Calcular dimensões da imagem no PDF com margens
+                    const margin = 10; // Margem de 10mm
+                    let imgWidth = pdfWidth - (margin * 2);
+                    let imgHeight = imgWidth * canvasRatio;
+                    let heightLeft = imgHeight;
+                    let position = margin; // Posição inicial (com margem superior)
+
+                    // Adicionar a primeira página
+                    pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+                    heightLeft -= (pdfHeight - (margin * 2)); // Subtrai a altura visível da página
+
+                    // Adicionar novas páginas se o conteúdo for maior
+                    while (heightLeft > 0) {
+                        pdf.addPage();
+                        position = - (imgHeight - heightLeft) + margin; // Calcula a posição Y negativa para "deslizar" a imagem
+                        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+                        heightLeft -= (pdfHeight - (margin * 2));
+                    }
+
+                    // Salvar o PDF
+                    pdf.save('Proposta_SESI_Goiania.pdf');
+                    
+                    status.textContent = 'PDF gerado com sucesso!';
+                    setTimeout(() => { status.textContent = ''; }, 3000);
+
+                }).catch(err => {
+                    console.error("Erro ao gerar PDF:", err);
+                    status.textContent = 'Erro ao gerar PDF. Verifique o console.';
+                }).finally(() => {
+                    btn.disabled = false; // Reabilita o botão
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                });
+            });
+        }
+
+        // --- 7. Adicionar Event Listeners Globais ---
+        
+        // Seleciona o container do simulador
+        const simuladorContainer = document.getElementById('simulador');
+        
+        // Adiciona um listener de 'input' ao container
+        // Isso captura mudanças em qualquer input, slider, etc., dentro dele
+        simuladorContainer.addEventListener('input', calcularProposta);
+
+        // Adiciona um listener para garantir que tudo seja calculado e configurado no carregamento
+        document.addEventListener('DOMContentLoaded', () => {
+            setupRadarChart(); // ATUALIZAÇÃO: Inicia o gráfico
+            calcularProposta();
+            setupPDFGenerator(); // Ativa o botão do PDF
+        });
+
+    </script>
+</body>
+</html>
+
